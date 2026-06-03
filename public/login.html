@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/login.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <title>Login / Cadastro</title>
+</head>
+<body>
+    <div class="container" id="container">
+        
+        <!-- Formulário de Cadastro -->
+        <div class="insira-container user-face">
+            <form id="registerForm">
+                <h1>Cadastro</h1>
+                <span>Faça o seu cadastro!</span>
+                
+                <input type="text" id="regName" placeholder="Digite o nome..." required>
+                <input type="email" id="regEmail" placeholder="Email" required>
+                <input type="password" id="regPassword" placeholder="Senha" required>
+                
+                <button type="submit" class="cadastrado">Cadastrar</button>
+            </form>
+        </div>
+
+        <!-- Formulário de Login -->
+        <div class="insira-container login-face">
+            <form id="loginForm">
+                <h1>Login</h1>
+                <span>Faça o seu login!</span>
+                
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Senha" required>
+                
+                <button type="submit" class="login-conta">Entrar</button>
+                <a href="#" id="showRegister">Não tem uma conta? Cadastre-se</a>
+            </form>
+        </div>
+
+        <!-- Toggle -->
+        <div class="toggle-container">
+            <div class="toggle">
+                <div class="toggle-painel toggle-left">
+                    <h1>Bem-Vindo de volta!</h1>
+                    <button class="hidden" id="login">Login</button>
+                </div>
+                <div class="toggle-painel toggle-right">
+                    <h1>Olá, ADM!</h1>
+                    <button class="hidden" id="cadastro">Cadastrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script/login.js"></script>
+
+    <script>
+        // ===================== CADASTRO =====================
+        const registerForm = document.getElementById('registerForm');
+        
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!name || !email || !password) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    alert('✅ Cadastro realizado com sucesso!');
+                    // Volta para o formulário de login
+                    document.getElementById('container').classList.remove('active');
+                } else {
+                    alert('❌ ' + (data.error || 'Erro ao cadastrar'));
+                }
+            } catch (err) {
+                alert('Erro de conexão com o servidor');
+                console.error(err);
+            }
+        });
+
+        // ===================== LOGIN =====================
+        const loginForm = document.getElementById('loginForm');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    alert(`✅ Bem-vindo, ${data.user.name}!`);
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    window.location.href = '/django';
+                } else {
+                    alert('❌ ' + (data.error || 'Credenciais inválidas'));
+                }
+            } catch (err) {
+                alert('Erro de conexão com o servidor');
+                console.error(err);
+            }
+        });
+
+        // Link "Não tem conta?"
+        document.getElementById('showRegister').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('container').classList.add('active');
+        });
+    </script>
+</body>
+</html>
